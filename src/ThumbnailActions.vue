@@ -11,17 +11,31 @@
     >
       <Icon icon="arrow-alt-circle-down" />
     </component>
+    <div
+      v-if="enableCrop && !disabled"
+      class="kvass-media-thumbnail-actions__crop"
+      :title="labels.adjustCrop"
+      @click="$emit('crop')"
+    >
+      <Icon icon="crop-simple" />
+    </div>
   </div>
 </template>
 
 <script>
 import Icon from '@kvass/vue2-icon'
+import { Options } from '../index'
+
 export default {
   props: {
     value: Object,
     disabled: Boolean,
+    enableCrop: Boolean,
   },
   computed: {
+    labels() {
+      return Options.labels
+    },
     isImage() {
       return this.value.type && this.value.type.startsWith('image/')
     },
@@ -102,7 +116,8 @@ export default {
     background-color: GetVariable('error');
   }
 
-  &__download {
+  &__download,
+  &__crop {
     background-color: GetVariable('primary');
   }
 }

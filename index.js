@@ -31,6 +31,11 @@ const Options = {
     focusPointTitle: 'Focus Point Previews',
     focusPointDescription: 'How the image will be cropped in different layouts.',
     resetFocusPoint: 'Reset focus point',
+    adjustCrop: 'Adjust crop',
+    saveCrop: 'Save crop',
+    resetCrop: 'Reset',
+    cropInstructions: 'Drag the image to move the crop. Use the slider to make the image larger or smaller.',
+    zoomLevel: 'Zoom level',
     typeLimitReached: (type) => `You can only add ${type.max} ${type.name} per field`,
   },
 }
