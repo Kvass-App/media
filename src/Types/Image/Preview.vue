@@ -25,6 +25,22 @@ export default {
         backgroundSize: this.size,
         backgroundImage: `url(${this.value.url})`,
         backgroundPosition: 'center',
+        ...this.cropStyle,
+      }
+    },
+    cropStyle() {
+      if (!this.value.crop || !this.value.dimensions) return
+
+      const [width, height] = this.value.dimensions
+      const { zoom, x, y } = this.value.crop
+      const shortSide = Math.min(width, height)
+      const scaledWidth = (width / shortSide) * zoom
+      const scaledHeight = (height / shortSide) * zoom
+      const getPosition = (scaled, offset) => (scaled === 1 ? 50 : ((0.5 + offset - scaled / 2) / (1 - scaled)) * 100)
+
+      return {
+        backgroundSize: `${scaledWidth * 100}% ${scaledHeight * 100}%`,
+        backgroundPosition: `${getPosition(scaledWidth, x)}% ${getPosition(scaledHeight, y)}%`,
       }
     },
   },
