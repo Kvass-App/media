@@ -24,6 +24,10 @@
       :disabled="!hasImage || isDisabled"
       :upload-options="uploadOptions"
       :upload="upload"
+      :enableCrop="canCrop"
+      @crop="openCropEditor"
+      @previewClick="onPreviewClick"
+      @uploaded="onUploaded"
     >
       <template #default>
         <TypeSelector :value="typesComp" :items="items" @add="addItem" :has-image="hasImage" />
@@ -128,6 +132,33 @@
     </Portal>
 
     <Portal>
+      <ModalComponent :show="Boolean(cropItem)" @close="closeCropEditor">
+        <Card theme="flat" tag="div" :title="labels.adjustCrop" class="kvass-media__crop-modal">
+          <template #default>
+            <CropEditor v-if="cropItem" :value="cropItem" ref="cropEditor" @save="saveCrop" />
+          </template>
+          <template #footer>
+            <ButtonComponent
+              :label="labels.resetCrop"
+              type="button"
+              class="kvass-media__crop-reset"
+              @click="$refs.cropEditor.reset()"
+              :icon="['fal', 'undo']"
+            />
+            <ButtonComponent :label="labels.cancel" type="button" @click="closeCropEditor" :icon="['fal', 'times']" />
+            <ButtonComponent
+              theme="primary"
+              :label="labels.saveCrop"
+              type="button"
+              @click="$refs.cropEditor.save()"
+              :icon="['fal', 'check']"
+            />
+          </template>
+        </Card>
+      </ModalComponent>
+    </Portal>
+
+    <Portal>
       <ModalComponent :show="Boolean(metadataEditingItem)" @close="closeMetadataEditor">
         <Card theme="flat" tag="div" class="kvass-media__modal-card">
           <template #default>
@@ -173,6 +204,7 @@ import DropArea from './DropArea'
 import Tags from './Tags'
 
 import FocusPointEditor from './FocusPointEditor.vue'
+import CropEditor from './CropEditor.vue'
 import ImageMetadataEditor from './ImageMetadataEditor.vue'
 import { ModalComponent } from 'vue-elder-modal'
 import { ButtonComponent } from 'vue-elder-button'
@@ -223,6 +255,7 @@ export default {
       type: Boolean,
       default: false,
     },
+    enableCrop: Boolean,
     enableAlt: {
       type: Boolean,
       default: true,
@@ -247,6 +280,7 @@ export default {
       selected: null,
       isDragOver: false,
       focusItem: null,
+      cropItem: null,
       metadataEditingItem: null,
       editItem: null,
     }
@@ -267,6 +301,9 @@ export default {
     },
     selectedIsImage() {
       return this.selected && this.selected.type && this.selected.type.startsWith('image/')
+    },
+    canCrop() {
+      return this.enableCrop && !this.multiple && !this.isDisabled && Boolean(this.selectedIsImage)
     },
     selectedSource() {
       if (!this.selected) return
@@ -329,6 +366,27 @@ export default {
         this.$emit('input', cleanItem)
       }
       this.closeFocusEditor()
+    },
+    openCropEditor(item) {
+      this.cropItem = item
+    },
+    closeCropEditor() {
+      this.cropItem = null
+    },
+    saveCrop(updatedItem) {
+      this.selected = updatedItem
+      this.$emit('input', this.sanitizeItem(updatedItem))
+      this.closeCropEditor()
+    },
+    onPreviewClick() {
+      if (!this.canCrop) return
+      this.openCropEditor(this.selected)
+    },
+    onUploaded() {
+      this.$nextTick(() => {
+        if (!this.canCrop) return
+        this.openCropEditor(this.selected)
+      })
     },
     openMetadataEditor(item) {
       this.metadataEditingItem = item
@@ -416,6 +474,7 @@ export default {
     DropArea,
     Tags,
     FocusPointEditor,
+    CropEditor,
     ImageMetadataEditor,
     ModalComponent,
     ButtonComponent,
@@ -434,6 +493,15 @@ export default {
   display: flex;
   flex-direction: column;
   text-align: left;
+
+  &__crop-modal {
+    width: 600px;
+    max-width: 100%;
+  }
+
+  &__crop-reset {
+    margin-inline-end: auto;
+  }
 
   &__actions {
     position: absolute;

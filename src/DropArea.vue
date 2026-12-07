@@ -6,10 +6,12 @@
         'kvass-media-droparea--active': isDragOver,
         'kvass-media-droparea--invalid': !isValidDragOver,
         'kvass-media-droparea--selected': selected,
+        'kvass-media-droparea--croppable': enableCrop,
       }"
       @drop="onDrop"
       @dragover="onDragOver"
       @dragleave="onLeave"
+      @click.self="$emit('previewClick')"
     >
       <slot name="preview" />
 
@@ -41,7 +43,9 @@
         v-if="!multiple && selected"
         :value="selected"
         :disabled="isDisabled"
+        :enableCrop="enableCrop"
         @delete="$emit('remove', selected)"
+        @crop="$emit('crop', selected)"
       />
     </div>
     <Uploader
@@ -104,6 +108,7 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    enableCrop: Boolean,
   },
   data() {
     return {
@@ -161,6 +166,7 @@ export default {
         this.$emit('input', this.multiple ? [...value, ...result] : result[0])
         this.resetQueue()
         if (!this.selected || !this.multiple) this.$nextTick(() => this.$emit('select'))
+        this.$emit('uploaded')
       })
     },
 
@@ -246,6 +252,10 @@ export default {
     &[disabled='disabled'] {
       cursor: not-allowed;
     }
+  }
+
+  &--croppable {
+    cursor: pointer;
   }
 
   &--active {

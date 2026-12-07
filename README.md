@@ -6,7 +6,7 @@ The **Vue 2** media field used across the Kvass admin. Editors use it to attach 
 
 - a drop zone and file picker that uploads through a pluggable `upload` function, with a progress indicator
 - a large preview of the selected item, and a sortable thumbnail strip for `multiple` fields
-- per-item actions: remove, download, focus point, caption and alt text, tags
+- per-item actions: remove, download, focus point, crop, caption and alt text, tags
 - a **«Velg» / Select menu** for adding media that is not a file (Vimeo, YouTube, StoryFly, Walkable …)
 
 Only images are built in. Every other media type is a plugin, and the Kvass ones live in [`@kvass/media-types`](https://github.com/Kvass-App/media-types).
@@ -53,6 +53,11 @@ setup({
     focusPointTitle: i18n.t('focusPointTitle'),
     focusPointDescription: i18n.t('focusPointDescription'),
     resetFocusPoint: i18n.t('resetFocusPoint'),
+    adjustCrop: i18n.t('adjustCrop'),
+    saveCrop: i18n.t('saveCrop'),
+    resetCrop: i18n.t('reset'),
+    cropInstructions: i18n.t('cropInstructions'),
+    zoomLevel: i18n.t('zoomLevel'),
     // A function: it is called with the media type when the field is full
     typeLimitReached: type => i18n.tc('mediaTypeLimitReached', type.max, { type: type.name, max: type.max }),
     altTextLabel: i18n.t('altTextLabel'),
@@ -119,6 +124,7 @@ export default {
 | `placement` | `'outside' \| 'inside'` | `'outside'` | `inside` places the thumbnails over the bottom of the drop zone. |
 | `tags` | `Boolean` | `false` | Shows a tag editor for the selected item. |
 | `enable-focus-point` | `Boolean` | `false` | Focus point editor for images. |
+| `enable-crop` | `Boolean` | `false` | Round crop editor for a single image. See [Crop](#crop). Ignored when `multiple`. |
 | `enable-alt` | `Boolean` | `true` | Alt text and caption editor for images. |
 | `enable-description` | `Boolean` | `true` | The caption field in that editor. |
 
@@ -142,6 +148,7 @@ An uploaded image, as the admin stores it:
   description: 'Caption', // Set in the alt/caption editor
   alt: 'Alt text',
   focus: { x: 0.42, y: 0.6 }, // 0–1 fractions, or null when centred
+  crop: { zoom: 1.55, x: -0.385, y: 0.062 }, // Set in the crop editor, or null when centred at 100 %
   tags: [],
 }
 ```
@@ -151,6 +158,18 @@ Other media types store whatever their `Create` component returns, for example:
 ```js
 { type: 'walkable', url: 'https://player.walkable.visuado.com/<slug>', name: '…', size: 0, thumbnail: 'https://assets.kvass.no/…' }
 ```
+
+### Crop
+
+`enable-crop` lets editors choose which part of a single image shows in a round avatar. The field then shows a crop button under remove and download, and clicking the preview or uploading an image opens the crop editor. Clicking the drop message in the middle still uploads a new image.
+
+The editor stores the result on the item and leaves the file alone:
+
+- `crop.zoom` runs from 1 to 4. At 1 the image just covers the circle.
+- `crop.x` and `crop.y` are the offset of the image centre from the circle centre, divided by the circle diameter.
+- `crop` is `null` when the image is centred at 100 %. The editor also sets `dimensions` to the image's natural size.
+
+The preview shows the crop in a square box. Anything else that shows the image has to apply the crop itself; the Kvass server renders a cropped copy for user avatars.
 
 On the server, built-in media fields (such as a project's `media.cover` and `media.gallery`) are saved with the file subdocument schema, `server/models/subdocuments/file`. That schema only keeps its own fields, so a type that needs a new field there must add it to the schema too. Items in custom fields are stored in the `Mixed` `customFields` object and keep all their fields.
 
