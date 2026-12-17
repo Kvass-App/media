@@ -495,7 +495,7 @@ export default {
   text-align: left;
 
   &__crop-modal {
-    width: 600px;
+    width: 80ch;
     max-width: 100%;
   }
 
