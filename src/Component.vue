@@ -1,5 +1,5 @@
 <template>
-  <div class="kvass-media" :class="['kvass-media--' + placement]">
+  <div class="kvass-media" :class="['kvass-media--' + placement, { 'kvass-media--single': !multiple }]">
     <div class="kvass-media__label-wrapper">
       <label v-if="label" class="kvass-media__label">
         {{ label }}
@@ -510,6 +510,10 @@ export default {
     z-index: 10;
     display: flex;
     gap: 0.5rem;
+
+    .kvass-media--single & {
+      right: 2.5rem;
+    }
 
     &:empty {
       display: none;
